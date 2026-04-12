@@ -46,7 +46,11 @@ drawable bg_stats_grid
 drawable bg_timer_card_soft
 drawable ic_launcher_background
 drawable ic_launcher_foreground
+id action_delete
+id action_edit
 id bottom_nav
+id btnAddStep
+id btnDone
 id btn_add_timer
 id btn_ai_recipe
 id btn_back
@@ -55,6 +59,7 @@ id btn_delete
 id btn_favorite
 id btn_finish
 id btn_generate
+id btn_more
 id btn_next_step
 id btn_open_timer
 id btn_play_pause
@@ -86,8 +91,11 @@ id rv_recipes
 id rv_steps
 id rv_timers
 id sp_language
+id spinnerCategory
+id stepsRecycler
 id switch_meal_suggestion
 id switch_timer_alert
+id tvStepTitle
 id tv_active_label
 id tv_ai_badge
 id tv_category
@@ -116,12 +124,15 @@ layout activity_main
 layout activity_recipe_detail
 layout fragment_cooking_sessions
 layout fragment_home
+layout fragment_recipe_edtior
 layout fragment_settings
 layout fragment_timer
 layout item_cooking_session
 layout item_recipe_card
+layout item_step
 layout item_timer_card
 menu bottom_nav_menu
+menu menu_recipe_card
 mipmap ic_launcher
 mipmap ic_launcher_round
 string active_timers

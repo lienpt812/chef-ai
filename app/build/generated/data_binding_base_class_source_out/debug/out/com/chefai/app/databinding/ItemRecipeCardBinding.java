@@ -24,6 +24,9 @@ public final class ItemRecipeCardBinding implements ViewBinding {
   public final ImageButton btnFavorite;
 
   @NonNull
+  public final ImageButton btnMore;
+
+  @NonNull
   public final TextView tvAiBadge;
 
   @NonNull
@@ -45,11 +48,12 @@ public final class ItemRecipeCardBinding implements ViewBinding {
   public final TextView tvTitle;
 
   private ItemRecipeCardBinding(@NonNull CardView rootView, @NonNull ImageButton btnFavorite,
-      @NonNull TextView tvAiBadge, @NonNull TextView tvCategory, @NonNull TextView tvDescription,
-      @NonNull TextView tvDifficulty, @NonNull TextView tvServings, @NonNull TextView tvTime,
-      @NonNull TextView tvTitle) {
+      @NonNull ImageButton btnMore, @NonNull TextView tvAiBadge, @NonNull TextView tvCategory,
+      @NonNull TextView tvDescription, @NonNull TextView tvDifficulty, @NonNull TextView tvServings,
+      @NonNull TextView tvTime, @NonNull TextView tvTitle) {
     this.rootView = rootView;
     this.btnFavorite = btnFavorite;
+    this.btnMore = btnMore;
     this.tvAiBadge = tvAiBadge;
     this.tvCategory = tvCategory;
     this.tvDescription = tvDescription;
@@ -89,6 +93,12 @@ public final class ItemRecipeCardBinding implements ViewBinding {
       id = R.id.btn_favorite;
       ImageButton btnFavorite = ViewBindings.findChildViewById(rootView, id);
       if (btnFavorite == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_more;
+      ImageButton btnMore = ViewBindings.findChildViewById(rootView, id);
+      if (btnMore == null) {
         break missingId;
       }
 
@@ -134,8 +144,8 @@ public final class ItemRecipeCardBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ItemRecipeCardBinding((CardView) rootView, btnFavorite, tvAiBadge, tvCategory,
-          tvDescription, tvDifficulty, tvServings, tvTime, tvTitle);
+      return new ItemRecipeCardBinding((CardView) rootView, btnFavorite, btnMore, tvAiBadge,
+          tvCategory, tvDescription, tvDifficulty, tvServings, tvTime, tvTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

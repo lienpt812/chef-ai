@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -24,11 +25,14 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
     private Context context;
     private List<Recipe> recipes;
     private DatabaseHelper db;
+    private OnRecipeActionListener listener;
 
-    public RecipeAdapter(Context context, List<Recipe> recipes, DatabaseHelper db) {
+    // ✅ MERGED constructor (fix)
+    public RecipeAdapter(Context context, List<Recipe> recipes, DatabaseHelper db, OnRecipeActionListener listener) {
         this.context = context;
         this.recipes = recipes;
         this.db = db;
+        this.listener = listener;
     }
 
     public void updateData(List<Recipe> newList) {
@@ -55,6 +59,9 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         holder.tvCategory.setText(context.getString(R.string.category_format, recipe.getCategory()));
         holder.tvDifficulty.setText(getDifficultyLabel(recipe.getDifficulty()));
 
+        // ✅ Dropdown button
+        holder.btnMore.setOnClickListener(v -> showPopupMenu(v, recipe));
+
         // Difficulty color
         int diffColor;
         switch (normalizeDifficulty(recipe.getDifficulty())) {
@@ -76,6 +83,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         holder.btnFavorite.setImageResource(recipe.isFavorite()
                 ? android.R.drawable.btn_star_big_on
                 : android.R.drawable.btn_star_big_off);
+
         holder.btnFavorite.setColorFilter(recipe.isFavorite()
                 ? context.getResources().getColor(R.color.red, null)
                 : context.getResources().getColor(R.color.text_secondary, null));
@@ -96,7 +104,9 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
     }
 
     @Override
-    public int getItemCount() { return recipes.size(); }
+    public int getItemCount() {
+        return recipes.size();
+    }
 
     private String getDifficultyLabel(String raw) {
         switch (normalizeDifficulty(raw)) {
@@ -117,9 +127,30 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         return "medium";
     }
 
+    // ✅ Popup menu (clean, reused)
+    private void showPopupMenu(View view, Recipe recipe) {
+        PopupMenu popup = new PopupMenu(view.getContext(), view);
+        popup.inflate(R.menu.menu_recipe_card);
+
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_edit) {
+                if (listener != null) listener.onEdit(recipe);
+                return true;
+
+            } else if (item.getItemId() == R.id.action_delete) {
+                if (listener != null) listener.onDelete(recipe);
+                return true;
+            }
+            return false;
+        });
+
+        popup.show();
+    }
+
+    // ✅ ViewHolder FIX (btnMore added correctly)
     static class ViewHolder extends RecyclerView.ViewHolder {
         TextView tvTitle, tvDescription, tvTime, tvServings, tvCategory, tvDifficulty, tvAiBadge;
-        ImageButton btnFavorite;
+        ImageButton btnFavorite, btnMore;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -131,6 +162,13 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
             tvDifficulty = itemView.findViewById(R.id.tv_difficulty);
             tvAiBadge = itemView.findViewById(R.id.tv_ai_badge);
             btnFavorite = itemView.findViewById(R.id.btn_favorite);
+            btnMore = itemView.findViewById(R.id.btn_more); // ✅ FIX
         }
+    }
+
+    // ✅ Interface (unchanged logic)
+    public interface OnRecipeActionListener {
+        void onEdit(Recipe recipe);
+        void onDelete(Recipe recipe);
     }
 }

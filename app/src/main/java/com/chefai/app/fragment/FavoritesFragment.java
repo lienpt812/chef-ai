@@ -13,8 +13,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.chefai.app.R;
+import com.chefai.app.activity.RecipeDetailActivity;
 import com.chefai.app.adapter.RecipeAdapter;
 import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.model.Recipe;
+
+import android.app.AlertDialog;
+import android.content.Intent;
 
 public class FavoritesFragment extends Fragment {
 
@@ -47,7 +52,36 @@ public class FavoritesFragment extends Fragment {
         rvFavorites = view.findViewById(R.id.rv_recipes);
         rvFavorites.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        adapter = new RecipeAdapter(getContext(), db.getFavorites(), db);
+        adapter = new RecipeAdapter(
+                getContext(),
+                db.getAllRecipes(),
+                db,
+                new RecipeAdapter.OnRecipeActionListener() {
+
+                    @Override
+                    public void onEdit(Recipe recipe) {
+                        // 👉 Open editor (use your existing Activity if you have one)
+                        Intent intent = new Intent(getContext(), RecipeDetailActivity.class);
+                        intent.putExtra("recipe_id", recipe.getId());
+                        startActivity(intent);
+                    }
+
+                    @Override
+                    public void onDelete(Recipe recipe) {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle("Delete")
+                                .setMessage("Xoá thật nhá?")
+                                .setPositiveButton("Delete", (d, w) -> {
+                                    db.deleteRecipe(recipe.getId());
+
+                                    // refresh list
+                                    adapter.updateData(db.getAllRecipes());
+                                })
+                                .setNegativeButton("Cancel", null)
+                                .show();
+                    }
+                }
+        );
         rvFavorites.setAdapter(adapter);
     }
 

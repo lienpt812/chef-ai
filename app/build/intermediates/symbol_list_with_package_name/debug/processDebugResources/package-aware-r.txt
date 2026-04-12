@@ -3202,7 +3202,9 @@ id action_bar_subtitle
 id action_bar_title
 id action_container
 id action_context_bar
+id action_delete
 id action_divider
+id action_edit
 id action_image
 id action_menu_divider
 id action_menu_presenter
@@ -3241,6 +3243,8 @@ id bounce
 id bounceBoth
 id bounceEnd
 id bounceStart
+id btnAddStep
+id btnDone
 id btn_add_timer
 id btn_ai_recipe
 id btn_back
@@ -3249,6 +3253,7 @@ id btn_delete
 id btn_favorite
 id btn_finish
 id btn_generate
+id btn_more
 id btn_next_step
 id btn_open_timer
 id btn_play_pause
@@ -3600,6 +3605,7 @@ id space_between
 id space_evenly
 id spacer
 id special_effects_controller_view_tag
+id spinnerCategory
 id spline
 id split_action_bar
 id spread
@@ -3616,6 +3622,7 @@ id startToEnd
 id startVertical
 id staticLayout
 id staticPostLayout
+id stepsRecycler
 id stop
 id stretch
 id submenuarrow
@@ -3669,6 +3676,7 @@ id transition_position
 id transition_scene_layoutid_cache
 id transition_transform
 id triangle
+id tvStepTitle
 id tv_active_label
 id tv_ai_badge
 id tv_category
@@ -3851,12 +3859,14 @@ layout design_text_input_end_icon
 layout design_text_input_start_icon
 layout fragment_cooking_sessions
 layout fragment_home
+layout fragment_recipe_edtior
 layout fragment_settings
 layout fragment_timer
 layout ime_base_split_test_activity
 layout ime_secondary_split_test_activity
 layout item_cooking_session
 layout item_recipe_card
+layout item_step
 layout item_timer_card
 layout m3_alert_dialog
 layout m3_alert_dialog_actions
@@ -3920,6 +3930,7 @@ layout select_dialog_multichoice_material
 layout select_dialog_singlechoice_material
 layout support_simple_spinner_dropdown_item
 menu bottom_nav_menu
+menu menu_recipe_card
 mipmap ic_launcher
 mipmap ic_launcher_round
 plurals mtrl_badge_content_description

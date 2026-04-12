@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="accent">#2E7D32</color>
-    <color name="background">#FAFAF8</color>
+    <color name="background">#FFEAEA</color>
     <color name="black">#000000</color>
-    <color name="border">#E8DDD4</color>
+    <color name="border">#FFA4A4</color>
     <color name="card_bg">#FFFFFF</color>
     <color name="chip_bg">#F5F0EB</color>
     <color name="difficulty_easy">#43A047</color>
     <color name="difficulty_hard">#E53935</color>
     <color name="difficulty_medium">#FB8C00</color>
-    <color name="primary">#E8621A</color>
-    <color name="primary_dark">#C84E0A</color>
+    <color name="primary">#FFA4A4</color>
+    <color name="primary_dark">#FFA4A4</color>
     <color name="primary_light">#FFF3EC</color>
     <color name="red">#E53935</color>
     <color name="star_yellow">#F9A825</color>
-    <color name="surface">#FFFFFF</color>
+    <color name="surface">#FFEAEA</color>
     <color name="text_primary">#1A1A1A</color>
     <color name="text_secondary">#8A7060</color>
     <color name="timer_green">#43A047</color>
@@ -85,7 +85,7 @@
     <string name="generate_recipe_button">✨ Tạo công thức</string>
     <string name="generating">Đang tạo...</string>
     <string name="go_timers_hint">Mở tab Hẹn giờ để quản lý bộ đếm</string>
-    <string name="good_cooking">Nấu ngon nhé,</string>
+    <string name="good_cooking">Nấu ăn thôi,</string>
     <string name="home_ai_button">✨ Công thức AI</string>
     <string name="ingredient_with_amount">• %1$s - %2$s</string>
     <string name="ingredient_without_amount">• %1$s</string>

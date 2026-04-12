@@ -10,6 +10,8 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.app.AlertDialog;
+import android.content.Intent;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chefai.app.R;
 import com.chefai.app.activity.AiRecipeActivity;
+import com.chefai.app.activity.RecipeDetailActivity;
 import com.chefai.app.adapter.RecipeAdapter;
 import com.chefai.app.database.DatabaseHelper;
 import com.chefai.app.model.Recipe;
@@ -26,6 +29,7 @@ import com.chefai.app.model.Recipe;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+
 
 public class HomeFragment extends Fragment {
 
@@ -70,7 +74,36 @@ public class HomeFragment extends Fragment {
 
         // Setup RecyclerView
         rvRecipes.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new RecipeAdapter(getContext(), db.getAllRecipes(), db);
+        adapter = new RecipeAdapter(
+                getContext(),
+                db.getAllRecipes(),
+                db,
+                new RecipeAdapter.OnRecipeActionListener() {
+
+                    @Override
+                    public void onEdit(Recipe recipe) {
+                        // 👉 Open editor (use your existing Activity if you have one)
+                        Intent intent = new Intent(getContext(), RecipeDetailActivity.class);
+                        intent.putExtra("recipe_id", recipe.getId());
+                        startActivity(intent);
+                    }
+
+                    @Override
+                    public void onDelete(Recipe recipe) {
+                        new AlertDialog.Builder(getContext())
+                                .setTitle("Delete")
+                                .setMessage("Xoá thật nhá?")
+                                .setPositiveButton("Delete", (d, w) -> {
+                                    db.deleteRecipe(recipe.getId());
+
+                                    // refresh list
+                                    adapter.updateData(db.getAllRecipes());
+                                })
+                                .setNegativeButton("Cancel", null)
+                                .show();
+                    }
+                }
+        );
         rvRecipes.setAdapter(adapter);
 
         // Setup category chips
@@ -182,4 +215,11 @@ public class HomeFragment extends Fragment {
                 return true;
         }
     }
+
+    public interface RecipeActionListener {
+        void onEdit(Recipe recipe);
+        void onDelete(Recipe recipe);
+    }
+
+
 }

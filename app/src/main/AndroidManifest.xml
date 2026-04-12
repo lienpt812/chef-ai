@@ -44,6 +44,8 @@
             android:label="@string/cooking_mode_title"
             android:parentActivityName=".activity.RecipeDetailActivity" />
 
+        <activity android:name=".activity.RecipeEditorActivity"/>
+
         <receiver
             android:name=".notification.TimerFinishedReceiver"
             android:exported="false" />

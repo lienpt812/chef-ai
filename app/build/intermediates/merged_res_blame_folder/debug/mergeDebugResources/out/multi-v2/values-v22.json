@@ -4,7 +4,7 @@
             "outputFile": "com.chefai.app-mergeDebugResources-31:/values-v22/values-v22.xml",
             "map": [
                 {
-                    "source": "C:\\Users\\ADMIN\\.gradle\\caches\\9.0-milestone-1\\transforms\\8fc36bc601278a2d9e67c330c707fe64\\transformed\\appcompat-1.6.1\\res\\values-v22\\values-v22.xml",
+                    "source": "/Users/macbuce/.gradle/caches/9.0-milestone-1/transforms/300d9f09342fe81e51843a29b9928a86/transformed/appcompat-1.6.1/res/values-v22/values-v22.xml",
                     "from": {
                         "startLines": "2,3,4,9",
                         "startColumns": "4,4,4,4",
