@@ -14,7 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 
 import com.chefai.app.R;
-import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.database.RecipeRepository;
 import com.chefai.app.model.Recipe;
 
 import org.json.JSONArray;
@@ -55,14 +55,14 @@ public class AiRecipeActivity extends AppCompatActivity {
     private Button btnSaveRecipe;
 
     private final List<Recipe> generatedRecipes = new ArrayList<>();
-    private DatabaseHelper db;
+    private RecipeRepository db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ai_recipe);
 
-        db = new DatabaseHelper(this);
+        db = new RecipeRepository(this);
 
         etDishName = findViewById(R.id.et_dish_name);
         llSuggestions = findViewById(R.id.ll_suggestions);

@@ -15,7 +15,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.chefai.app.R;
-import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.database.RecipeRepository;
 import com.chefai.app.model.Recipe;
 import com.chefai.app.util.CookingSessionStore;
 
@@ -71,7 +71,7 @@ public class CookingModeActivity extends AppCompatActivity implements SensorEven
             return;
         }
 
-        DatabaseHelper db = new DatabaseHelper(this);
+        RecipeRepository db = new RecipeRepository(this);
         recipe = db.getRecipe(recipeId);
         if (recipe == null || recipe.getSteps() == null || recipe.getSteps().isEmpty()) {
             Toast.makeText(this, R.string.no_steps_recipe, Toast.LENGTH_SHORT).show();

@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat;
 
 import com.chefai.app.R;
 import com.chefai.app.activity.RecipeDetailActivity;
-import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.database.RecipeRepository;
 import com.chefai.app.model.Recipe;
 import com.chefai.app.util.AppSettings;
 
@@ -32,7 +32,7 @@ public class MealSuggestionReceiver extends BroadcastReceiver {
             return;
         }
 
-        List<Recipe> recipes = new DatabaseHelper(context).getAllRecipes();
+        List<Recipe> recipes = new RecipeRepository(context).getAllRecipes();
         if (recipes.isEmpty()) {
             return;
         }

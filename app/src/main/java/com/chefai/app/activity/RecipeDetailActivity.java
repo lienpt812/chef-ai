@@ -13,14 +13,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.chefai.app.R;
-import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.database.RecipeRepository;
 import com.chefai.app.model.Recipe;
 
 import java.util.Locale;
 
 public class RecipeDetailActivity extends AppCompatActivity {
 
-    private DatabaseHelper db;
+    private RecipeRepository db;
     private Recipe recipe;
     private ImageButton btnFavorite;
 
@@ -29,7 +29,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_recipe_detail);
 
-        db = new DatabaseHelper(this);
+        db = new RecipeRepository(this);
         long recipeId = getIntent().getLongExtra("recipe_id", -1);
         if (recipeId == -1) { finish(); return; }
 

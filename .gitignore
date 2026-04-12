@@ -1,0 +1,40 @@
+# Android/Gradle
+.gradle/
+/build/
+**/build/
+local.properties
+config.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# Generated files
+**/generated/
+**/intermediates/
+**/outputs/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Node.js (backend)
+backend/node_modules/
+backend/npm-debug.log*
+backend/yarn-debug.log*
+backend/yarn-error.log*
+backend/.env
+backend/.env.*
+
+# Misc
+*.keystore
+*.jks

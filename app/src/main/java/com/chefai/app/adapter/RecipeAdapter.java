@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.chefai.app.R;
 import com.chefai.app.activity.RecipeDetailActivity;
-import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.database.RecipeRepository;
 import com.chefai.app.model.Recipe;
 
 import java.util.List;
@@ -24,11 +24,11 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
 
     private Context context;
     private List<Recipe> recipes;
-    private DatabaseHelper db;
+    private RecipeRepository db;
     private OnRecipeActionListener listener;
 
     // ✅ MERGED constructor (fix)
-    public RecipeAdapter(Context context, List<Recipe> recipes, DatabaseHelper db, OnRecipeActionListener listener) {
+    public RecipeAdapter(Context context, List<Recipe> recipes, RecipeRepository db, OnRecipeActionListener listener) {
         this.context = context;
         this.recipes = recipes;
         this.db = db;

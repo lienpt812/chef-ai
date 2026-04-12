@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.chefai.app.R;
 import com.chefai.app.activity.RecipeDetailActivity;
 import com.chefai.app.adapter.RecipeAdapter;
-import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.database.RecipeRepository;
 import com.chefai.app.model.Recipe;
 
 import android.app.AlertDialog;
@@ -25,7 +25,7 @@ public class FavoritesFragment extends Fragment {
 
     private RecyclerView rvFavorites;
     private LinearLayout emptyState;
-    private DatabaseHelper db;
+    private RecipeRepository db;
     private RecipeAdapter adapter;
 
     @Nullable
@@ -48,7 +48,7 @@ public class FavoritesFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        db = new DatabaseHelper(requireContext());
+        db = new RecipeRepository(requireContext());
         rvFavorites = view.findViewById(R.id.rv_recipes);
         rvFavorites.setLayoutManager(new LinearLayoutManager(getContext()));
 

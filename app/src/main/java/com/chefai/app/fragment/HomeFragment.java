@@ -23,7 +23,7 @@ import com.chefai.app.R;
 import com.chefai.app.activity.AiRecipeActivity;
 import com.chefai.app.activity.RecipeDetailActivity;
 import com.chefai.app.adapter.RecipeAdapter;
-import com.chefai.app.database.DatabaseHelper;
+import com.chefai.app.database.RecipeRepository;
 import com.chefai.app.model.Recipe;
 
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ public class HomeFragment extends Fragment {
     private EditText etSearch;
     private LinearLayout categoryContainer;
     private RecipeAdapter adapter;
-    private DatabaseHelper db;
+    private RecipeRepository db;
     private String selectedCategory = "ALL";
 
     @Nullable
@@ -65,7 +65,7 @@ public class HomeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        db = new DatabaseHelper(requireContext());
+        db = new RecipeRepository(requireContext());
 
         rvRecipes = view.findViewById(R.id.rv_recipes);
         etSearch = view.findViewById(R.id.et_search);
