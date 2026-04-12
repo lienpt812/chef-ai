@@ -23,7 +23,9 @@ import java.util.List;
 
 public class CookingModeActivity extends AppCompatActivity implements SensorEventListener {
 
-    private static final long PROXIMITY_DEBOUNCE_MS = 1200;
+    private static final long PROXIMITY_DEBOUNCE_MS = 2000;
+
+    private boolean isProximityFar = true;
 
     private TextView tvRecipeTitle;
     private TextView tvStepCounter;
@@ -134,11 +136,11 @@ public class CookingModeActivity extends AppCompatActivity implements SensorEven
         Recipe.CookingStep step = steps.get(currentStepIndex);
 
         CookingSessionStore.upsertSession(
-            this,
-            recipe.getId(),
-            recipe.getTitle(),
-            currentStepIndex + 1,
-            steps.size()
+                this,
+                recipe.getId(),
+                recipe.getTitle(),
+                currentStepIndex + 1,
+                steps.size()
         );
 
         tvRecipeTitle.setText(recipe.getTitle());
@@ -185,11 +187,22 @@ public class CookingModeActivity extends AppCompatActivity implements SensorEven
         boolean isNear = value < proximitySensor.getMaximumRange();
         long now = System.currentTimeMillis();
 
-        if (isNear && now - lastProximityTriggerAt >= PROXIMITY_DEBOUNCE_MS) {
+        if (!isNear) {
+            // Tay roi khoi sensor -> reset trang thai, san sang cho lan che tiep theo
+            isProximityFar = true;
+            return;
+        }
+
+        // Chi trigger khi truoc do sensor dang o trang thai "far" (da thay tay roi ra) hoac
+        // du thoi gian debounce ke tu lan trigger truoc
+        if (isProximityFar && now - lastProximityTriggerAt >= PROXIMITY_DEBOUNCE_MS) {
+            isProximityFar = false;
             lastProximityTriggerAt = now;
             if (currentStepIndex < steps.size() - 1) {
                 currentStepIndex++;
                 bindStep();
+            } else {
+                // Buoc cuoi - bao nguoi dung biet da het buoc
             }
         }
     }
