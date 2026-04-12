@@ -8,12 +8,23 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-flash";
+const GEMINI_MODELS = buildModelPriority(
+  process.env.GEMINI_MODELS,
+  GEMINI_MODEL,
+  ["gemini-1.5-flash", "gemini-1.5-flash-001", "gemini-1.5-flash-latest", "gemini-1.5-pro-latest"]
+);
+const MODEL_CACHE_TTL_MS = 5 * 60 * 1000;
+let modelCache = { at: 0, models: null };
 
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, service: "chefai-backend" });
+  res.json({
+    ok: true,
+    service: "chefai-backend",
+    modelPriority: GEMINI_MODELS
+  });
 });
 
 app.post("/ai/recipes", async (req, res) => {
@@ -35,31 +46,16 @@ app.post("/ai/recipes", async (req, res) => {
 
     const prompt = buildPrompt({ dishName, ingredients, dietary, count, language });
 
-    const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.6,
-            responseMimeType: "application/json"
-          }
-        })
-      }
-    );
-
-    const data = await geminiResponse.json();
-
-    if (!geminiResponse.ok) {
+    const geminiResult = await generateWithFallback(prompt);
+    if (!geminiResult.ok) {
       return res.status(502).json({
         error: "Gemini request failed",
-        detail: data
+        detail: geminiResult.error,
+        attemptedModels: geminiResult.attemptedModels
       });
     }
+
+    const data = geminiResult.data;
 
     const text =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
@@ -115,7 +111,7 @@ Return ONLY valid JSON with this exact schema:
   ]
 }
 
-No markdown. No extra text.`;
+Return valid JSON only.`;
 }
 
 function safeParseRecipeJson(text) {
@@ -215,6 +211,122 @@ function normalizeDifficulty(raw) {
   if (d.includes("dễ") || d.includes("easy")) return "Dễ";
   if (d.includes("khó") || d.includes("hard")) return "Khó";
   return "Trung bình";
+}
+
+function buildModelPriority(csv, primary, defaults) {
+  const fromCsv = (csv || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return [...new Set([primary, ...fromCsv, ...defaults].filter(Boolean))];
+}
+
+async function generateWithFallback(prompt) {
+  let lastError = null;
+  const attemptedModels = [];
+  const runtimeModels = await resolveRuntimeModels();
+
+  for (const model of runtimeModels) {
+    attemptedModels.push(model);
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.6,
+            responseMimeType: "application/json"
+          }
+        })
+      }
+    );
+
+    const data = await response.json();
+    if (response.ok) {
+      return { ok: true, data, model, attemptedModels };
+    }
+
+    console.error("Gemini API Error Detail:", JSON.stringify({
+      status: response.status,
+      model,
+      data
+    }, null, 2));
+
+    lastError = {
+      status: response.status,
+      model,
+      data
+    };
+
+    // Some projects still use deprecated model IDs; try next model on 404.
+    if (response.status === 404) {
+      continue;
+    }
+
+    // For non-404 errors (auth/quota/permission), fail fast.
+    break;
+  }
+
+  return {
+    ok: false,
+    error: lastError || { message: "Unknown Gemini error" },
+    attemptedModels
+  };
+}
+
+async function resolveRuntimeModels() {
+  const now = Date.now();
+  if (modelCache.models && now - modelCache.at < MODEL_CACHE_TTL_MS) {
+    return modelCache.models;
+  }
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(GEMINI_API_KEY)}`,
+      { method: "GET" }
+    );
+
+    const data = await response.json();
+    if (!response.ok) {
+      console.error("Gemini ListModels error:", JSON.stringify(data, null, 2));
+      return GEMINI_MODELS;
+    }
+
+    const models = Array.isArray(data?.models) ? data.models : [];
+    const available = models
+      .filter((m) => Array.isArray(m.supportedGenerationMethods)
+        && m.supportedGenerationMethods.includes("generateContent"))
+      .map((m) => String(m.name || "").replace(/^models\//, ""))
+      .filter(Boolean);
+
+    if (available.length === 0) {
+      return GEMINI_MODELS;
+    }
+
+    const priority = [];
+    for (const preferred of GEMINI_MODELS) {
+      if (available.includes(preferred)) {
+        priority.push(preferred);
+      }
+    }
+    for (const discovered of available) {
+      if (!priority.includes(discovered)) {
+        priority.push(discovered);
+      }
+    }
+
+    modelCache = { at: now, models: priority };
+    return priority;
+  } catch (error) {
+    console.error("Gemini ListModels exception:", error?.message || error);
+    return GEMINI_MODELS;
+  }
 }
 
 app.listen(PORT, () => {

@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -73,6 +74,9 @@ public class AiRecipeActivity extends AppCompatActivity {
         tvResultSteps = findViewById(R.id.tv_result_steps);
         btnGenerate = findViewById(R.id.btn_generate);
         btnSaveRecipe = findViewById(R.id.btn_save_recipe);
+        ImageButton btnBack = findViewById(R.id.btn_back);
+
+        btnBack.setOnClickListener(v -> finish());
 
         setupSuggestions();
 
@@ -197,6 +201,10 @@ public class AiRecipeActivity extends AppCompatActivity {
             isConnectError = true;
         } else if (cause instanceof ConnectException) {
             isConnectError = true;
+        } else if (!TextUtils.isEmpty(msg) && msg.toLowerCase().contains("connection refused")) {
+            isConnectError = true;
+        } else if (!TextUtils.isEmpty(msg) && msg.toLowerCase().contains("econnrefused")) {
+            isConnectError = true;
         } else if (!TextUtils.isEmpty(msg) && msg.toLowerCase().contains("failed to connect")) {
             isConnectError = true;
         }
@@ -228,10 +236,14 @@ public class AiRecipeActivity extends AppCompatActivity {
                 int code = conn.getResponseCode();
                 String raw = readStreamAsString(code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream());
                 if (code < 200 || code >= 300) {
+                    // Backend responded; show this exact error instead of trying other fallback URLs.
                     throw new IllegalStateException(extractBackendError(raw));
                 }
                 return parseResponseObject(raw);
             } catch (Exception e) {
+                if (e instanceof IllegalStateException) {
+                    throw e;
+                }
                 lastError = e.getMessage();
             } finally {
                 if (conn != null) {
